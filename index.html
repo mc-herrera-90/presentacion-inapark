@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8">
+  <title>Mi Presentación</title>
+
+  <script src="https://kit.fontawesome.com/6b8f0c7049.js" crossorigin="anonymous"></script>
+
+  <script type="module" crossorigin src="/presentacion-inapark/assets/index-C8Zn6u_i.js"></script>
+  <link rel="stylesheet" crossorigin href="/presentacion-inapark/assets/index-C0DvLHqo.css">
+</head>
+
+<body>
+  <div class="reveal">
+    <div class="slides">
+      <!-- HELPERS -->
+       <section data-auto-animate class="bg-pattern">
+        <h2 data-id="code-title">Helpers</h2>
+        <small>El FormHelper simplifica la captura y manejo de datos del formulario, permitiendo obtener todos los valores y procesarlos fácilmente al enviar.</small>
+        <pre data-id="code-animation-event"><code class="hljs javascript rounded p-2" data-trim data-line-numbers="1,3">
+export class FormHelper {
+  ...
+}
+        </code></pre>
+        <img src="/presentacion-inapark/assets/formulario-l9_xEQx6.webp" data-preview-image height="110">
+       </section>
+       <section data-auto-animate class="bg-pattern">
+        <h2 data-id="code-title">Métodos</h2>
+        <small class="code-title"><i class="fa-brands fa-js" style="color: #f0db4f; vertical-align: middle;"></i>  <code>app/utils/formHelper.js</code></small>
+        <pre data-id="code-animation-event"><code class="hljs javascript rounded p-2" data-trim data-line-numbers="2-4|5-12|13-20|21-24"><script type="text/template">
+export class FormHelper {
+  constructor(formId) {
+    this.form = document.getElementById(formId);
+  }
+  // Obtener los datos enviados
+  getData() {
+    const data = {};
+    [...this.form.elements].forEach(el => {
+      if (el.name) data[el.name] = el.value;
+    });
+    return data;
+  }
+  // Suscribe el evento "submit" del formulario y ejecuta el callback
+  onSubmit(callback) {
+    this.form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const data = this.getData();
+      callback(data, e);
+    });
+  }
+  // Resetar todos los campos
+  reset() {
+    this.form.reset();
+  }
+}
+        </script></code></pre>
+       </section>  
+      <!-- EVENTOS -->
+      <section data-auto-animate class="bg-pattern">
+        <h2 data-id="code-title">Eventos</h2>
+        <small class="code-title"><i class="fa-brands fa-js" style="color: #f0db4f; vertical-align: middle;"></i>  <code>app/event/handler.js</code></small>
+        <pre data-id="code-animation-event"><code class="hljs javascript rounded p-2" data-trim data-line-numbers="1,3">
+export async function initUIEvents() {
+  ...
+}
+        </code>
+        </pre>
+      </section>
+      <section data-auto-animate class="bg-pattern">
+        <h2 data-id="code-title">Eventos</h2>
+        <small class="code-title"><i class="fa-brands fa-js" style="color: #f0db4f; vertical-align: middle;"></i> <code>app/event/handler.js</code></small>
+        <pre data-id="code-animation-event"><code class="hljs javascript rounded p-2" data-trim data-line-numbers="2-5">
+export function initUIEvents() {
+  // Elementos del DOM
+  const btnModal = document.getElementById('btn_modal');
+  const modal = document.getElementById('modal');
+
+  // CLICK EVENTS
+  btnModal.onclick = () => modal.showModal();
+
+  document.getElementById('nombre').oninput = (e) => {
+    let val = e.target.value.toLowerCase();
+  }
+
+	document.getElementById('visita-form')
+    .addEventListener('submit', function (e) {
+        e.preventDefault();
+        const db = new Database();
+        const rut = document.getElementById('rut'); // rut ingresado
+        const nombre = document.getElementById('nombre'); // nombre ingresado
+        const tipo_visita = document.getElementById("tipo_visita");
+        const matricula = document.getElementById('matricula'); // patente ingresada
+        const color = document.getElementById('color').value; // color ingresado
+        const depto = document.getElementById('depto').value; // depto ingresado
+        const motivo = document.getElementById('motivo').value; // motivo ingresado
+        const ingreso = document.getElementById('ingreso').value; // hora ingreso
+
+        db.getAll().then(res => {
+          // verificamos si la pantente ya existe en los registros
+          if (res.some(vta => vta.matricula == matricula.value.toUpperCase())) {
+            matricula.focus();
+            matricula.select();
+            return alert(`Ya existe la patente ${matricula.value} en el registro`)
+          }
+          // verificamos si el rut ya existe en los registros
+          else if (res.some(vta => vta.rut == rut.value)) {
+            rut.focus();
+            rut.select();
+            return alert(`Ya existe la visita con rut ${rut.value} en el registro`)
+          }
+          else {
+            if (tipo_visita.value === "1") {
+              matricula.value = "peatón";
+            } else {
+              // verificamos que la matricula sea vacía
+              if (matricula.value === "") {
+                  matricula.focus();
+                  return alert(`Debes ingresar una patente`)
+              }
+            }
+            // almacenamos una nueva instancia de visita con los campos recolectados
+            const visita = new Visita(rut.value, nombre.value, matricula.value, color, depto, ingreso, motivo);
+            new Database().create(visita);
+            const ui = new UI();
+            ui.agregarVisita(visita);
+            ui.closeModal();
+            ui.cleanBox();
+            ui.showMessage('Visita añadida exitosamente', 'success');
+          }
+        })
+    });
+
+  // Editar registro
+  document.getElementById('editar');
+	// Reset database
+	document.getElementById('btn_reset').addEventListener('click', () => {
+	  const db = new Database();
+	  db.destroy();
+	  location.reload();
+	})
+
+	// Download excel
+	document.getElementById('btn_excel').addEventListener('click',() => {
+    const db = new Database();
+    db.getAll().then(res => {
+      const visitas = res.map(vta => {
+          return {
+            rut: vta.rut,
+            nombre: vta.nombre,
+            patente: vta.matricula,
+            ingreso: new Intl.DateTimeFormat(undefined, {
+              timeStyle: "medium",
+              dateStyle: "short"
+            }).format(new Date(vta.ingreso)),
+            motivo: vta.motivo
+          }
+        })
+        downloadAsExcel(visitas);
+      })
+	})
+
+	// Input to get names
+	document.querySelector("#rut").oninput = async (e) => {
+  	const nombre = await libreApiGetNames(e.target.value);
+  	if (nombre != undefined) {
+      	document.querySelector("#nombre").value = nombre;
+  	} else {
+    	  // alert("desconocido")
+  	}
+	}
+	// format rut
+	document.getElementById('rut').addEventListener('input', (e) => {
+    let rutFormateado = darFormatoRUT(e.target.value);
+    e.target.value = rutFormateado;
+  });
+
+}
+        </code>
+        </pre>
+      </section>
+
+      <section data-auto-animate class="bg-pattern">
+        <h2 data-id="code-title">base de datos</h2>
+        <small class="code-title"><i class="fa-brands fa-js" style="color: #f0db4f; vertical-align: middle;"></i>  <code>app/db/database.js</code></small>
+        <pre data-id="code-animation"><code class="hljs javascript rounded p-2" data-trim data-line-numbers="1,3">
+export class Database {
+  ...
+}
+					</code></pre>
+      </section>
+      <!-- OPERACIONES -->
+      <section data-auto-animate class="bg-pattern">
+        <h2 data-id="code-title">Operaciones</h2>
+        <small class="code-title"><i class="fa-brands fa-js" style="color: #f0db4f; vertical-align: middle;"></i> <code>app/db/database.js</code></small>
+        <pre data-id="code-animation"><code class="hljs javascript rounded p-2" data-trim data-line-numbers="2-5|6-14|15-24|25-37|38-47|48-53"><script type="text/template">
+export class Database {
+  // Crea o abre la base de datos "inapark"
+	constructor(){
+		this.request = indexedDB.open('inapark', 1);
+	}
+  // Conectar con la base de datos
+  connect() {
+    this.request.onerror = (e) => console.log('Error', e);
+    this.request.onsuccess = (e) => console.log('Conectado');
+    this.request.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      db.createObjectStore('inapark', { autoIncrement: true });
+    };
+  }
+  // Crear registros
+  create(data) {
+    this.request.onsuccess = (event) => {
+      const db = event.target.result;
+      const txn = db.transaction('inapark', 'readwrite');
+      const store = txn.objectStore('inapark');
+      store.put(data);
+      txn.oncomplete = () => db.close();
+    }
+  }
+  // Obtener todos los registros
+  getAll() {
+    return new Promise((res, rej) => {
+      this.request.onsuccess = (event) => {
+        const db = event.target.result;
+        const txn = db.transaction('inapark', "readonly");
+        const store = txn.objectStore('inapark');
+        const query = store.getAll();
+        query.onsuccess = (event) => res(event.target.result);
+        txn.onerror = (e) => rej(e);
+      }
+    })
+  }
+  // Elimina registros usando su clave
+  deleteById(id) {
+    this.request.onsuccess = (event) => {
+      const db = event.target.result;
+      const txn = db.transaction('inapark', 'readwrite');
+      const store = txn.objectStore('inapark');
+      store.delete(id);
+      txn.oncomplete = () => db.close();
+    }
+  }
+  // Destruir la base de datos (reiniciar)
+  destroy() {
+    window.indexedDB.databases().then((dbs) => {
+      dbs.forEach(db => window.indexedDB.deleteDatabase(db.name));
+    }).then(() => console.log('Todo limpio'));
+  }
+}
+					</script></code></pre>
+      </section>
+      <section data-auto-animate
+        data-background-video="https://videos.pexels.com/video-files/3130284/3130284-uhd_2560_1440_30fps.mp4">
+        <h2>Gracias por escuchar</h2>
+      </section>
+    </div>
+  </div>
+</body>
+
+</html>
