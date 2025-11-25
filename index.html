@@ -3,17 +3,37 @@
 
 <head>
   <meta charset="utf-8">
-  <title>Mi Presentación</title>
+  <title>Presentación - Inapark</title>
 
   <script src="https://kit.fontawesome.com/6b8f0c7049.js" crossorigin="anonymous"></script>
 
-  <script type="module" crossorigin src="/presentacion-inapark/assets/index-C8Zn6u_i.js"></script>
-  <link rel="stylesheet" crossorigin href="/presentacion-inapark/assets/index-C0DvLHqo.css">
+  <script type="module" crossorigin src="/presentacion-inapark/assets/index-z5qjMjmt.js"></script>
+  <link rel="stylesheet" crossorigin href="/presentacion-inapark/assets/index-BS8BiM38.css">
 </head>
 
 <body>
   <div class="reveal">
     <div class="slides">
+      <section style="text-align: left;" class="bg-pattern">
+        <h2 data-id="code-title" align="center" style="color: #f0db4f;">Problemática</h2>
+        <small>En los estacionamientos del campus se observa una creciente dificultad para administrar el ingreso, la permanencia y salida de vehículos.</small>
+        <p>
+          <small>
+        Actualmente, el control se realiza de forma manual y con poca coordinación entre los guardias, lo que genera demoras y desorganización frecuentemente.
+          </small>
+        </p>
+        <p>
+          <blockquote style="text-align: center;">INAPARK</blockquote>
+
+          <small>
+        Por ello, se propone <span class="badge">desarrollar un sistema</span> que permita <span class="badge">registrar</span>, <span class="badge">controlar</span> y <span class="badge">optimizar</span> el <span class="badge">uso de los estacionamientos</span>, integrando un <span class="badge">temporizador</span> para medir el tiempo de permanencia y ajustarlo a planes de estudios.
+          </small>
+        </p>
+        
+      </section>
+      <section data-auto-animate class="bg-pattern" data-background-iframe="https://mcherrera.dev/prototipo-inapark/">
+
+      </section>
       <!-- HELPERS -->
        <section data-auto-animate class="bg-pattern">
         <h2 data-id="code-title">Helpers</h2>
@@ -25,7 +45,7 @@ export class FormHelper {
         </code></pre>
         <img src="/presentacion-inapark/assets/formulario-l9_xEQx6.webp" data-preview-image height="110">
        </section>
-       <section data-auto-animate class="bg-pattern">
+       <section data-auto-animate class="bg-pattern" data-state="make-it-pop">
         <h2 data-id="code-title">Métodos</h2>
         <small class="code-title"><i class="fa-brands fa-js" style="color: #f0db4f; vertical-align: middle;"></i>  <code>app/utils/formHelper.js</code></small>
         <pre data-id="code-animation-event"><code class="hljs javascript rounded p-2" data-trim data-line-numbers="2-4|5-12|13-20|21-24"><script type="text/template">
@@ -250,6 +270,63 @@ export class Database {
 }
 					</script></code></pre>
       </section>
+      <section>
+        <h2 data-id="code-title">Uso de matrices</h2>
+      </section>
+<section>
+
+<small>En matemáticas, una matriz es una función que asigna a cada par de índices <em>(i, j)</em> un valor dentro de una estructura rectangular:</small>
+
+<p style="text-align:center;">
+$$
+A : (i, j) \longrightarrow a_{ij}
+$$
+</p>
+
+<small>El código implementa este concepto creando una matriz de <code>rows × cols</code>, donde cada elemento es un objeto que representa una celda del estacionamiento:</small>
+
+<pre data-id="code-animation"><code class="hljs javascript rounded p-2" data-trim data-line-numbers data-noescape>
+createMatrix() // actúa como la función que genera cada valor <em>a<sub>ij</sub></em>.
+toggleStatus(i, j) // aplica una operación sobre un elemento específico.
+</code></pre>
+
+<small>Así, la clase <strong>ParkingMatrix</strong> modela una matriz matemática y aplica funciones sobre sus elementos.</small>
+
+</section>
+<section>
+<pre data-id="code-animation"><code class="hljs javascript rounded p-2" data-trim data-line-numbers="2-5|6-14|15-24|25-37|38-47|48-53">
+export class ParkingMatrix {
+  constructor(rows, cols) {
+    this.rows = rows;
+    this.cols = cols;
+    this.matrix = this.createMatrix();
+  }
+
+  createMatrix() {
+    let number = 1;
+    return Array.from({ length: this.rows }, (_, row) =>
+      Array.from({ length: this.cols }, (_, col) => ({
+        status: "free",
+        number: number++,
+        position: { row, col }
+      }))
+    );
+  }
+
+  toggleStatus(row, col) {
+    const cell = this.matrix[row][col];
+    const order = ["free", "occupied", "reserved"];
+    cell.status = order[(order.indexOf(cell.status) + 1) % order.length];
+  }
+
+  getStatus(row, col) {
+    return this.matrix[row][col].status;
+  }
+}
+</code></pre>
+  </section>
+
+
       <section data-auto-animate
         data-background-video="https://videos.pexels.com/video-files/3130284/3130284-uhd_2560_1440_30fps.mp4">
         <h2>Gracias por escuchar</h2>
